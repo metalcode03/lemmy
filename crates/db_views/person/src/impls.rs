@@ -12,24 +12,23 @@ use lemmy_db_schema::{
   PersonListingType,
   PersonSortType,
   impls::local_user::LocalUserOptionHelper,
-  newtypes::CommunityId,
   source::{
     local_user::LocalUser,
     person::{Person, person_keys as key},
     site::Site,
   },
-  utils::limit_fetch,
+  utils::{limit_fetch, queries::filters::filter_is_subscribed_or_pending},
 };
 use lemmy_db_schema_file::{
   InstanceId,
   PersonId,
-  enums::CommunityFollowerState,
   joins::{
     creator_home_instance_actions_join,
     creator_local_instance_actions_join,
     my_person_actions_join,
     person_community_actions_join,
   },
+  newtypes::CommunityId,
   schema::{community_actions, local_user, person},
 };
 use lemmy_diesel_utils::{
@@ -158,9 +157,7 @@ impl PersonQuery<'_> {
 
     if self.community_id.is_some() {
       query = query.filter(
-        community_actions::follow_state
-          .eq(CommunityFollowerState::Accepted)
-          .or(community_actions::received_ban_at.is_not_null()),
+        filter_is_subscribed_or_pending().or(community_actions::received_ban_at.is_not_null()),
       )
     }
 
@@ -230,10 +227,11 @@ mod tests {
       local_user::{LocalUser, LocalUserInsertForm, LocalUserUpdateForm},
       person::{Person, PersonActions, PersonInsertForm, PersonNoteForm, PersonUpdateForm},
       post::{Post, PostActions, PostInsertForm, PostLikeForm},
-      site::SiteInsertForm,
+      site::SiteUpsertForm,
     },
     traits::{Bannable, Followable, Likeable},
   };
+  use lemmy_db_schema_file::enums::CommunityFollowerState;
   use lemmy_diesel_utils::{
     connection::{DbPool, build_db_pool_for_tests},
     traits::Crud,
@@ -252,7 +250,7 @@ mod tests {
 
   async fn init_data(pool: &mut DbPool<'_>) -> LemmyResult<Data> {
     let instance = Instance::read_or_create(pool, "my_domain.tld").await?;
-    let site_form = SiteInsertForm::new("test_site".to_string(), instance.id);
+    let site_form = SiteUpsertForm::new("test_site".to_string(), instance.id);
     let site = Site::create(pool, &site_form).await?;
 
     let alice_form = PersonInsertForm {

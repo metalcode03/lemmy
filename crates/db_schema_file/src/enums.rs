@@ -116,6 +116,33 @@ pub enum PostListingMode {
   SmallCard,
 }
 
+#[derive(Debug, Serialize, Deserialize, Default, Clone, Copy, PartialEq, Eq, Hash)]
+#[serde(rename_all = "snake_case")]
+#[cfg_attr(feature = "full", derive(DbEnum))]
+#[cfg_attr(
+  feature = "full",
+  ExistingTypePath = "crate::schema::sql_types::LowBandwidthModeEnum"
+)]
+#[cfg_attr(feature = "full", DbValueStyle = "verbatim")]
+#[cfg_attr(feature = "ts-rs", derive(ts_rs::TS))]
+#[cfg_attr(feature = "ts-rs", ts(export))]
+/// Whether the UI should hide images and video until the user asks for them.
+///
+/// The backend stores this only. Clients decide what to hide:
+/// - `auto` is the default. Web UIs treat it as `never`. Android (and iOS, if it has a similar
+///   setting) should follow the device data-saver setting.
+/// - `never` always shows images and video.
+/// - `always` hides them on first load, including in markdown.
+pub enum LowBandwidthMode {
+  /// Follow the device data-saver setting. Web UIs treat this as `never`.
+  #[default]
+  Auto,
+  /// Always show images and video.
+  Never,
+  /// Hide images and video on first load, including in markdown.
+  Always,
+}
+
 #[derive(Debug, Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Default, Hash)]
 #[serde(rename_all = "snake_case")]
 #[cfg_attr(feature = "full", derive(DbEnum))]
@@ -158,18 +185,19 @@ impl CommunityVisibility {
 #[cfg_attr(feature = "full", derive(DbEnum))]
 #[cfg_attr(
   feature = "full",
-  ExistingTypePath = "crate::schema::sql_types::FederationModeEnum"
+  ExistingTypePath = "crate::schema::sql_types::VoteSettingsEnum"
 )]
 #[cfg_attr(feature = "full", DbValueStyle = "verbatim")]
 #[cfg_attr(feature = "ts-rs", derive(ts_rs::TS))]
 #[cfg_attr(feature = "ts-rs", ts(export))]
 /// The federation mode for an item
-pub enum FederationMode {
+pub enum VoteSettings {
   #[default]
   /// Allows all
   All,
   /// Allows only local
   Local,
+  Subscribed,
   /// Disables
   Disable,
 }
@@ -324,7 +352,6 @@ pub enum CommunityNotificationsMode {
 )]
 #[cfg_attr(feature = "full", DbValueStyle = "verbatim")]
 #[cfg_attr(feature = "ts-rs", derive(ts_rs::TS))]
-#[cfg_attr(feature = "ts-rs", ts(export))]
 /// Types of notifications which can be received in inbox
 pub enum NotificationType {
   // Necessary for enumstring
@@ -345,7 +372,6 @@ pub enum NotificationType {
 )]
 #[cfg_attr(feature = "full", DbValueStyle = "verbatim")]
 #[cfg_attr(feature = "ts-rs", derive(ts_rs::TS))]
-#[cfg_attr(feature = "ts-rs", ts(export))]
 /// A list of possible types for the various modlog actions.
 pub enum ModlogKind {
   // Necessary for enumstring

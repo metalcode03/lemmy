@@ -24,7 +24,6 @@ use lemmy_apub_objects::{
 };
 use lemmy_db_schema::{
   impls::community::CollectionType,
-  newtypes::CommunityId,
   source::{
     activity::ActivitySendTargets,
     community::{Community, CommunityActions, CommunityModeratorForm},
@@ -33,7 +32,7 @@ use lemmy_db_schema::{
     post::{Post, PostUpdateForm},
   },
 };
-use lemmy_db_schema_file::PersonId;
+use lemmy_db_schema_file::{PersonId, newtypes::CommunityId};
 use lemmy_diesel_utils::traits::Crud;
 use lemmy_utils::error::{LemmyError, LemmyResult, UntranslatedError};
 use url::Url;
@@ -136,7 +135,7 @@ impl Activity for CollectionAdd {
 
           // write mod log
           let form =
-            ModlogInsertForm::mod_add_to_community(actor.id, community.id, new_mod.id, false);
+            ModlogInsertForm::mod_add_to_community(actor.id, community.id, new_mod.id, true);
           let action = Modlog::create(&mut context.pool(), &[form]).await?;
           notify_mod_action(action, context);
         }

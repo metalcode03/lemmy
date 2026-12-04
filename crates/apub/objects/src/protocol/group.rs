@@ -13,6 +13,7 @@ use activitypub_federation::{
   },
 };
 use chrono::{DateTime, Utc};
+use lemmy_db_schema_file::enums::VoteSettings;
 use serde::{Deserialize, Serialize};
 use serde_with::skip_serializing_none;
 use std::fmt::Debug;
@@ -62,6 +63,13 @@ pub struct Group {
   pub updated: Option<DateTime<Utc>>,
   /// https://docs.joinmastodon.org/spec/activitypub/#discoverable
   pub(crate) discoverable: Option<bool>,
+  /// https://docs.joinmastodon.org/spec/activitypub/#indexable
+  pub(crate) indexable: Option<bool>,
   #[serde(deserialize_with = "deserialize_skip_error", default)]
   pub(crate) tag: Vec<ApubCommunityTag>,
+  // lemmy extension
+  pub(crate) post_upvotes: Option<VoteSettings>,
+  pub(crate) post_downvotes: Option<VoteSettings>,
+  pub(crate) comment_upvotes: Option<VoteSettings>,
+  pub(crate) comment_downvotes: Option<VoteSettings>,
 }

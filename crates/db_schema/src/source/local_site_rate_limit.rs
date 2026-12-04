@@ -1,5 +1,5 @@
-use crate::newtypes::LocalSiteId;
 use chrono::{DateTime, Utc};
+use lemmy_db_schema_file::newtypes::LocalSiteId;
 #[cfg(feature = "full")]
 use lemmy_db_schema_file::schema::local_site_rate_limit;
 use serde::{Deserialize, Serialize};
@@ -36,6 +36,8 @@ pub struct LocalSiteRateLimit {
   pub updated_at: Option<DateTime<Utc>>,
   pub import_user_settings_max_requests: i32,
   pub import_user_settings_interval_seconds: i32,
+  pub resend_verification_email_max_requests: i32,
+  pub resend_verification_email_interval_seconds: i32,
 }
 
 #[derive(Clone, derive_new::new)]
@@ -71,6 +73,10 @@ pub struct LocalSiteRateLimitInsertForm {
   pub import_user_settings_max_requests: Option<i32>,
   #[new(default)]
   pub import_user_settings_interval_seconds: Option<i32>,
+  #[new(default)]
+  pub resend_verification_email_max_requests: Option<i32>,
+  #[new(default)]
+  pub resend_verification_email_interval_seconds: Option<i32>,
 }
 
 #[derive(Clone, Default)]
@@ -91,5 +97,7 @@ pub struct LocalSiteRateLimitUpdateForm {
   pub search_interval_seconds: Option<i32>,
   pub import_user_settings_max_requests: Option<i32>,
   pub import_user_settings_interval_seconds: Option<i32>,
+  pub resend_verification_email_max_requests: Option<i32>,
+  pub resend_verification_email_interval_seconds: Option<i32>,
   pub updated_at: Option<Option<DateTime<Utc>>>,
 }

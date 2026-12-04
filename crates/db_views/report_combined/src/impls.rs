@@ -21,6 +21,14 @@ use i_love_jesus::{SortDirection, asc_if};
 use lemmy_db_schema::{
   ReportSortType,
   ReportType,
+  source::{
+    combined::report::{ReportCombined, report_combined_keys as key},
+    person::Person,
+  },
+  traits::InternalToCombinedView,
+  utils::limit_fetch,
+};
+use lemmy_db_schema_file::{
   newtypes::{
     CommentReportId,
     CommunityId,
@@ -29,18 +37,7 @@ use lemmy_db_schema::{
     PostReportId,
     PrivateMessageReportId,
   },
-  source::{
-    combined::report::{ReportCombined, report_combined_keys as key},
-    person::Person,
-  },
-  traits::InternalToCombinedView,
-  utils::limit_fetch,
-};
-use lemmy_db_schema_file::schema::{
-  comment_report,
-  community_actions,
-  post_report,
-  report_combined,
+  schema::{comment_report, community_actions, post_report, report_combined},
 };
 use lemmy_db_views_report_combined_sql::report_combined_joins;
 use lemmy_diesel_utils::{
@@ -644,6 +641,8 @@ mod tests {
       assert_eq!(data.post.id, v.post.id);
       assert_eq!(data.sara.id, v.creator.id);
       assert_eq!(data.timmy.id, v.post_creator.id);
+      // Make sure timmy is shown as a moderator
+      assert_eq!(true, v.creator_is_moderator);
     } else {
       panic!("wrong type");
     }
@@ -651,6 +650,8 @@ mod tests {
       assert_eq!(data.comment.id, v.comment.id);
       assert_eq!(data.post.id, v.post.id);
       assert_eq!(data.timmy.id, v.comment_creator.id);
+      // Make sure timmy is shown as a moderator
+      assert_eq!(true, v.creator_is_moderator);
     } else {
       panic!("wrong type");
     }
